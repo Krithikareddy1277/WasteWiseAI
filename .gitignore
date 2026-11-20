@@ -1,0 +1,33 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Environments
+.env
+.venv
+env/
+venv/
+ENV/
+
+# Streamlit secrets
+.streamlit/secrets.toml
+.streamlit/credentials.toml
+**/.streamlit/credentials.toml
+
+# SQLite databases (optional, keeping local state untracked)
+database/*.db
+**/database/*.db
+*.db-journal
+*.db-wal
+*.db-shm
+
+# Test and tool caches
+.pytest_cache/
+
+# Duplicate nested project copy
+WASTEMANAGMENTAGENT/
+
+# OS generated
+.DS_Store
+Thumbs.db

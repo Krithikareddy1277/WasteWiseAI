@@ -1,0 +1,17 @@
+[theme]
+primaryColor = "#166534"
+backgroundColor = "#F8FAF8"
+secondaryBackgroundColor = "#F1F5F9"
+textColor = "#1E293B"
+font = "sans serif"
+
+[client]
+showSidebarNavigation = false
+
+[server]
+headless = false
+showEmailPrompt = false
+maxUploadSize = 10
+
+[browser]
+gatherUsageStats = false
