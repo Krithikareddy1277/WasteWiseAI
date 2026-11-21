@@ -14,7 +14,7 @@ from utils.analytics_utils import (
     get_task_status_donut,
     generate_data_driven_insights
 )
-from agent.recommendations import generate_sustainability_recommendations
+from agent.langchain_tools import get_sustainability_recommendations
 from utils.database import get_dashboard_summary_metrics
 from utils.styles import render_metric_card
 
@@ -114,7 +114,7 @@ def render_analytics():
     st.markdown("<h3 style='font-size:1.15rem; color:#0F291E; margin-top:20px; margin-bottom:10px;'>🌱 Waste Reduction & Circularity Opportunities</h3>", unsafe_allow_html=True)
     st.markdown("<p style='font-size:0.85rem; color:#64748B; margin-bottom:15px;'>Autonomous recommendations synthesized by analyzing recurring waste patterns across dining, lab, and residential zones.</p>", unsafe_allow_html=True)
 
-    recommendations = generate_sustainability_recommendations()
+    recommendations = get_sustainability_recommendations.invoke({})
     for rec in recommendations:
         with st.expander(f"✨ [{rec['category']}] {rec['title']} ({rec['priority']} Priority)", expanded=True):
             rcol1, rcol2 = st.columns([1.5, 1.0])

@@ -34,7 +34,39 @@ from utils.image_classifier import (
     _validate_and_sanitize_response
 )
 from agent.recommendations import generate_sustainability_recommendations
+from agent.langchain_tools import get_langchain_agent_tools, create_langchain_waste_agent
+from agent.langgraph_workflow import build_waste_workflow, run_waste_langgraph_workflow
 from utils.rag import retrieve_waste_references, build_retrieval_prompt
+
+
+def test_langchain_agent_tools_are_registered():
+    """Verify the existing agents are exposed through LangChain tool adapters."""
+    tools = get_langchain_agent_tools()
+    tool_names = {tool.name for tool in tools}
+
+    assert "triage_waste_report" in tool_names
+    assert "run_waste_agent_scan" in tool_names
+    assert "get_sustainability_recommendations" in tool_names
+
+
+def test_langchain_gemini_agent_can_be_constructed():
+    """Verify the Gemini-backed LangChain agent is assembled with WasteWise tools."""
+    agent = create_langchain_waste_agent("test-api-key")
+
+    assert agent is not None
+
+
+def test_langgraph_workflow_runs_full_cycle():
+    """Verify the LangGraph workflow runs and returns each agent stage."""
+    graph = build_waste_workflow()
+    assert graph is not None
+
+    result = run_waste_langgraph_workflow(auto_execute_physical=False)
+
+    assert "observations" in result
+    assert "diagnosed_issues" in result
+    assert "decisions" in result
+    assert "executed_actions" in result
 
 
 # Test Database Fixture

@@ -6,9 +6,11 @@ Provides interactive agent scan execution, live pipeline visualization, and acti
 
 import streamlit as st
 import time
-from agent.decision_engine import WasteIntelligenceAgent
+from agent.langchain_tools import run_waste_agent_scan, run_langchain_waste_agent
+from agent.langgraph_workflow import run_waste_langgraph_workflow
 from utils.database import get_agent_actions, get_collection_tasks
 from utils.styles import render_hero, render_status_badge, render_priority_badge
+from utils.image_classifier import get_api_key
 
 
 def render_ai_agent():
@@ -48,6 +50,38 @@ def render_ai_agent():
         </div>
     """, unsafe_allow_html=True)
 
+    st.markdown("<h4 style='font-size:1.1rem; margin-top:1.5rem; margin-bottom:0.8rem;'>🤖 Gemini LangChain Operations Agent</h4>", unsafe_allow_html=True)
+    api_key = get_api_key() or st.session_state.get("custom_gemini_api_key")
+
+    if not api_key:
+        st.warning("Configure a Gemini API key in **Page 7 - Settings and About** to chat with the LangChain agent.")
+
+    if "langchain_chat" not in st.session_state:
+        st.session_state["langchain_chat"] = []
+
+    for chat in st.session_state["langchain_chat"]:
+        with st.chat_message(chat["role"]):
+            st.markdown(chat["content"])
+
+    chat_prompt = st.chat_input("Ask WasteWise to scan reports or generate recommendations...")
+    if chat_prompt:
+        st.session_state["langchain_chat"].append({"role": "user", "content": chat_prompt})
+        with st.chat_message("user"):
+            st.markdown(chat_prompt)
+
+        with st.chat_message("assistant"):
+            if not api_key:
+                response = "Gemini is not configured. Add an API key in Settings before using the operations agent."
+            else:
+                try:
+                    with st.spinner("LangChain agent is reasoning..."):
+                        response = run_langchain_waste_agent(api_key, chat_prompt)
+                except Exception as exc:
+                    response = f"LangChain agent error: {str(exc)}"
+            st.markdown(response)
+
+        st.session_state["langchain_chat"].append({"role": "assistant", "content": response})
+
     # Agent Scan Control Panel
     st.markdown("""
         <div class="ww-card">
@@ -70,8 +104,6 @@ def render_ai_agent():
 
     # Execution Progress & Output
     if run_scan:
-        agent = WasteIntelligenceAgent()
-        
         progress_bar = st.progress(0)
         status_text = st.empty()
 
@@ -79,25 +111,27 @@ def render_ai_agent():
         status_text.markdown("📡 **Step 1/4: Observing campus waste telemetry...** Querying reports and bins.")
         progress_bar.progress(25)
         time.sleep(0.4)
-        obs = agent.observe()
-
         # Step 2: Analyse
         status_text.markdown("🧠 **Step 2/4: Analysing patterns...** Detecting recurring hotspots, chemical hazards, and overflows.")
         progress_bar.progress(50)
         time.sleep(0.4)
-        issues = agent.analyse(obs)
 
         # Step 3: Decide
         status_text.markdown("⚖️ **Step 3/4: Formulating decisions...** Calculating response teams, routes, and urgency levels.")
         progress_bar.progress(75)
         time.sleep(0.4)
-        decisions = agent.decide(issues)
 
         # Step 4: Act
         status_text.markdown("🚀 **Step 4/4: Executing actions...** Writing collection tasks to SQLite and updating audit log.")
         progress_bar.progress(100)
         time.sleep(0.3)
-        actions = agent.act(decisions, auto_execute_physical=auto_approve)
+        scan_result = run_waste_langgraph_workflow(
+            auto_execute_physical=auto_approve,
+        )
+        obs = scan_result["observations"]
+        issues = scan_result["diagnosed_issues"]
+        decisions = scan_result["decisions"]
+        actions = scan_result["executed_actions"]
 
         status_text.success(f"✅ Autonomous Cycle Complete! Diagnosed {len(issues)} issues & executed {len(actions)} database actions.")
 

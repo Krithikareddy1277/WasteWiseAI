@@ -150,6 +150,33 @@ python -m streamlit run app.py
 The application will launch automatically in your web browser at:
 👉 **`http://localhost:8501`**
 
+### LangChain Tool Integration
+
+The existing waste agents are registered as LangChain tools in
+`agent/langchain_tools.py`. The application exposes three tools:
+
+* `triage_waste_report`
+* `run_waste_agent_scan`
+* `get_sustainability_recommendations`
+
+This integration does not replace the existing rule-based agent behavior. The
+Streamlit pages use these tool adapters while the underlying agent modules
+remain responsible for triage, dispatch, and recommendation logic.
+
+### Gemini LangChain Chat Agent
+
+Configure `GEMINI_API_KEY` or enter the key in **Settings and About**. The
+Waste Intelligence Agent page then provides a chat interface backed by
+Gemini 2.5 Flash. It can use the three registered WasteWise tools to scan
+campus telemetry, triage reports, or generate sustainability recommendations.
+
+### LangGraph Autonomous Workflow
+
+The Observe → Analyse → Decide → Act cycle is also compiled as a LangGraph
+state workflow in `agent/langgraph_workflow.py`. The Waste Intelligence Agent
+button executes this graph, which calls the existing agent methods and persists
+database tasks and audit records through the same SQLite implementation.
+
 ---
 
 ## 🔑 8. Configuring the Gemini API (Optional)

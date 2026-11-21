@@ -7,7 +7,7 @@ triage, generates real-time collection tasks, and logs all actions.
 import streamlit as st
 import uuid
 from utils.database import insert_waste_report
-from agent.action_planner import evaluate_incoming_report
+from agent.langchain_tools import triage_waste_report
 from utils.styles import render_category_badge, render_priority_badge
 
 
@@ -128,14 +128,14 @@ def render_report_waste():
                 )
 
                 # 3. Trigger Agentic AI triage
-                agent_outcome = evaluate_incoming_report(
-                    report_id=report_id,
-                    category=category,
-                    description=description.strip(),
-                    location=location.strip(),
-                    issue_type=issue_type,
-                    user_priority=user_priority
-                )
+                agent_outcome = triage_waste_report.invoke({
+                    "report_id": report_id,
+                    "category": category,
+                    "description": description.strip(),
+                    "location": location.strip(),
+                    "issue_type": issue_type,
+                    "user_priority": user_priority,
+                })
 
                 st.session_state["recent_submission"] = {
                     "report_id": report_id,
