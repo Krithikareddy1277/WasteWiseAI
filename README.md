@@ -238,3 +238,4 @@ Follow this 5-step narrative to impress the judges:
 ## 👥 Credits
 Built with 💚 for the College Hackathon by the **WasteWise AI Team**.
 *"Turning Waste Into Intelligent Action."*
+# WasteWiseAI.
